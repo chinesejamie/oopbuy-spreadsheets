@@ -1,0 +1,52 @@
+# Systemd Service for OOPBUY Spreadsheets Next.js Application
+# Place this file in /etc/systemd/system/oopbuy-spreadsheets.service
+#
+# Commands:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable oopbuy-spreadsheets
+#   sudo systemctl start oopbuy-spreadsheets
+#   sudo systemctl status oopbuy-spreadsheets
+#   sudo journalctl -u oopbuy-spreadsheets -f
+
+[Unit]
+Description=OOPBUY Spreadsheets Next.js Application
+Documentation=https://oopbuy-spreadsheets.com
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/oopbuy-spreadsheets
+
+# Environment variables
+Environment=NODE_ENV=production
+Environment=PORT=3025
+Environment=HOSTNAME=127.0.0.1
+
+# Node.js path (adjust if using nvm or different installation)
+ExecStart=/usr/bin/node /var/www/oopbuy-spreadsheets/node_modules/.bin/next start -p 3025
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+
+# Logging
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=oopbuy-spreadsheets
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/oopbuy-spreadsheets/.next/cache
+PrivateTmp=true
+
+# Resource limits
+LimitNOFILE=65535
+MemoryMax=512M
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target
